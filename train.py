@@ -1,5 +1,4 @@
-"""
-CIFAR-10 CNN training script for autoresearch-lite.
+"""CIFAR-10 CNN training script for autoresearch-lite.
 This file is the ONLY file the LLM agent modifies.
 
 Output format (printed to stdout at the end):
@@ -25,7 +24,7 @@ import torchvision.transforms as transforms
 BATCH_SIZE = 128
 LEARNING_RATE = 0.01
 WEIGHT_DECAY = 1e-4
-NUM_EPOCHS = 10
+NUM_EPOCHS = 15
 OPTIMIZER = "sgd"  # "sgd", "adam", "adamw"
 LR_SCHEDULER = "cosine"  # "cosine", "step", "none"
 DROPOUT = 0.0
