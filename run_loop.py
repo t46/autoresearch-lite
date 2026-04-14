@@ -172,7 +172,7 @@ def main():
         print("=" * 60)
         metrics, stderr = run_experiment(timeout=args.timeout)
         if metrics and "val_accuracy" in metrics:
-            commit_hash = git_commit("baseline")
+            commit_hash = get_short_hash()  # use existing commit
             best_accuracy = metrics["val_accuracy"]
             memory_gb = metrics.get("peak_memory_mb", 0) / 1024
             append_result(commit_hash, best_accuracy, memory_gb, "keep", "baseline")
