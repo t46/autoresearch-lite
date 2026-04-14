@@ -23,7 +23,7 @@ import torchvision.transforms as transforms
 # ============================================================
 BATCH_SIZE = 128
 LEARNING_RATE = 0.01
-WEIGHT_DECAY = 1e-4
+WEIGHT_DECAY = 5e-5
 NUM_EPOCHS = 15
 OPTIMIZER = "sgd"  # "sgd", "adam", "adamw"
 LR_SCHEDULER = "cosine"  # "cosine", "step", "none"
