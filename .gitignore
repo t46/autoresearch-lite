@@ -1,5 +1,6 @@
 data/
 results.tsv
+nrr_decisions.log
 __pycache__/
 *.pyc
 .venv/
