@@ -14,7 +14,12 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from nrr import NegativeResultRepository
+try:
+    from nrr import NegativeResultRepository
+    NRR_AVAILABLE = True
+except ImportError:
+    NegativeResultRepository = None  # type: ignore[assignment,misc]
+    NRR_AVAILABLE = False
 
 REPO_DIR = Path(__file__).parent
 NRR_LOG = REPO_DIR / "nrr_decisions.log"
@@ -82,6 +87,9 @@ def extract_config_changes(old_code: str, new_code: str) -> dict[str, str]:
 
 def load_nrr_repo(tsv_path: Path) -> NegativeResultRepository | None:
     """Load NRR repo from results.tsv. Returns None if not enough data."""
+    if not NRR_AVAILABLE:
+        print("[NRR] nrr package not installed — skipping NRR checks")
+        return None
     if not tsv_path.exists():
         return None
     try:

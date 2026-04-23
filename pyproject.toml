@@ -11,7 +11,7 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-negative-result-repository = { path = "../negative-result-repository", editable = true }
+negative-result-repository = { path = "/Users/s30825/dev/negative-result-repository", editable = true }
 
 [tool.hatch.build.targets.wheel]
 packages = ["."]

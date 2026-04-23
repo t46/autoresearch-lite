@@ -37,6 +37,7 @@ REPO_DIR = Path(__file__).parent
 TRAIN_PY = REPO_DIR / "train.py"
 PROGRAM_MD = REPO_DIR / "program.md"
 RESULTS_TSV = REPO_DIR / "results.tsv"
+BEST_CHECKPOINT = REPO_DIR / "best_train.py"
 
 # Maximum NRR re-proposal retries when verdict is "avoid"
 MAX_NRR_RETRIES = 3
@@ -97,6 +98,21 @@ def git_reset_last():
         ["git", "reset"],
         cwd=REPO_DIR, capture_output=True, check=True,
     )
+
+
+def save_best_checkpoint():
+    """Save current train.py as best checkpoint."""
+    import shutil
+    shutil.copy2(TRAIN_PY, BEST_CHECKPOINT)
+
+
+def restore_best_checkpoint():
+    """Restore train.py from best checkpoint. Returns True if restored."""
+    if BEST_CHECKPOINT.exists():
+        import shutil
+        shutil.copy2(BEST_CHECKPOINT, TRAIN_PY)
+        return True
+    return False
 
 
 def read_results_history() -> str:
@@ -231,6 +247,7 @@ def main():
             best_accuracy = metrics["val_accuracy"]
             memory_gb = metrics.get("peak_memory_mb", 0) / 1024
             append_result(commit_hash, best_accuracy, memory_gb, "keep", "baseline")
+            save_best_checkpoint()
             print(f"  Baseline: val_accuracy={best_accuracy:.6f}")
         else:
             print(f"  Baseline FAILED: {stderr[:200]}")
@@ -346,6 +363,7 @@ def main():
             # Crash
             print(f"  CRASH: {stderr[:200]}")
             git_reset_last()
+            restore_best_checkpoint()
             append_result(commit_hash, 0.0, 0.0, "crash", description[:200])
             continue
 
@@ -356,11 +374,16 @@ def main():
         if val_accuracy > best_accuracy:
             status = "keep"
             best_accuracy = val_accuracy
-            print(f"  KEEP: val_accuracy={val_accuracy:.6f} (improved!)")
+            save_best_checkpoint()
+            print(f"  KEEP: val_accuracy={val_accuracy:.6f} (improved!) [checkpoint saved]")
         else:
             status = "discard"
             git_reset_last()
-            print(f"  DISCARD: val_accuracy={val_accuracy:.6f} (no improvement)")
+            # Restore best checkpoint to ensure train.py matches best state
+            if restore_best_checkpoint():
+                print(f"  DISCARD: val_accuracy={val_accuracy:.6f} (no improvement) [restored from best checkpoint]")
+            else:
+                print(f"  DISCARD: val_accuracy={val_accuracy:.6f} (no improvement)")
 
         append_result(commit_hash, val_accuracy, memory_gb, status, description[:200])
 
